@@ -7,6 +7,17 @@
 ![data](https://img.shields.io/badge/data-382%20entries-orange)
 ![license](https://img.shields.io/badge/license-MIT%20%2B%20CC%20BY--SA%204.0-lightgrey)
 
+## 🎬 演示
+
+![meme-archive 终端演示](docs/demo.gif)
+
+4 步都是真机输出，不需要安装（`python3 -m memearchive` 直接跑）：
+
+1. `random -n 2`：随机抽两条梗，带释义、出处、例句。
+2. `search pofang`：拼音搜索——输入 `pofang` 也能命中「破防」。
+3. `show C04`：按编号看单条详情（编号 / 名称 / 热度 / 年代 / 出处 / 例句）。
+4. `stats`：382 条数据的分类、年代分布，终端里直接画柱状图。
+
 ## 这是什么
 
 一个把“网上那些梗”整理成可用数据的小项目：
