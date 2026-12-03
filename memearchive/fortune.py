@@ -1,5 +1,5 @@
-# -*- coding: utf-8 -*-
 """fortune 语录：读取、随机抽取。"""
+
 from __future__ import annotations
 
 import random

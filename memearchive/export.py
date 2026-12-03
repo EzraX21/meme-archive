@@ -1,5 +1,5 @@
-# -*- coding: utf-8 -*-
 """导出：Markdown / CSV / Excel。"""
+
 from __future__ import annotations
 
 import csv
@@ -22,7 +22,9 @@ def to_markdown(archive: Archive) -> str:
 
     add("# 互联网梗大全")
     add("")
-    add(f"共收录 **{total}** 条，分 **{len(archive.categories)}** 大类。每条包含释义、出处、用法示例、年代与热度。")
+    add(
+        f"共收录 **{total}** 条，分 **{len(archive.categories)}** 大类。每条包含释义、出处、用法示例、年代与热度。"
+    )
     add("")
     if archive.updated:
         add(f"> 整理时间：{archive.updated} · 由 meme-archive 生成")
@@ -95,7 +97,17 @@ def to_csv_text(archive: Archive) -> str:
     w.writerow(HEADERS)
     for idx, m in enumerate(archive.items, 1):
         w.writerow(
-            [idx, archive.cat_name(m.cat), m.term, m.meaning, m.origin, archive.source_name(m), m.example, m.era, m.stars]
+            [
+                idx,
+                archive.cat_name(m.cat),
+                m.term,
+                m.meaning,
+                m.origin,
+                archive.source_name(m),
+                m.example,
+                m.era,
+                m.stars,
+            ]
         )
     return buf.getvalue()
 
@@ -114,6 +126,7 @@ def write_markdown(archive: Archive, path: str) -> str:
 
 
 # ---------------- Excel ----------------
+
 
 def _est_height(values, widths) -> int:
     lines = 1
@@ -160,7 +173,9 @@ def write_xlsx(archive: Archive, path: str) -> str:
                 cell.font = body_font
                 cell.border = border
                 center = c == 1 or (with_cat and c == len(headers))
-                cell.alignment = Alignment(vertical="top", wrap_text=True, horizontal="center" if center else "left")
+                cell.alignment = Alignment(
+                    vertical="top", wrap_text=True, horizontal="center" if center else "left"
+                )
             if r % 2 == 0:
                 for cell in ws[r]:
                     cell.fill = band_fill
@@ -180,7 +195,17 @@ def write_xlsx(archive: Archive, path: str) -> str:
     ws = wb.active
     ws.title = "总表"
     table = [
-        [i, archive.cat_name(m.cat), m.term, m.meaning, m.origin, archive.source_name(m), m.example, m.era, m.stars]
+        [
+            i,
+            archive.cat_name(m.cat),
+            m.term,
+            m.meaning,
+            m.origin,
+            archive.source_name(m),
+            m.example,
+            m.era,
+            m.stars,
+        ]
         for i, m in enumerate(archive.items, 1)
     ]
     style(ws, HEADERS, WIDTHS, table)
@@ -240,7 +265,9 @@ def write_xlsx(archive: Archive, path: str) -> str:
                 cell.fill = head_fill
             else:
                 cell.font = Font(name="微软雅黑", size=10, bold=(r == total))
-            cell.alignment = Alignment(vertical="center", horizontal="center" if col == 2 else "left")
+            cell.alignment = Alignment(
+                vertical="center", horizontal="center" if col == 2 else "left"
+            )
         if r % 2 == 0 and r != total:
             st.cell(row=r, column=1).fill = band_fill
             st.cell(row=r, column=2).fill = band_fill

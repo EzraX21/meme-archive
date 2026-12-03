@@ -1,3 +1,5 @@
 # 仅开发/构建期需要，运行时零依赖
 pypinyin>=0.53      # scripts/gen_pinyin.py
 openpyxl>=3.1       # xlsx 导出与测试
+ruff>=0.6           # 代码风格
+pre-commit>=3.7     # 提交前钩子

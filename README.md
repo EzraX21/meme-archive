@@ -191,11 +191,25 @@ make test
 ## 开发
 
 ```bash
-pip install -r requirements-dev.txt   # pypinyin + openpyxl
+pip install -r requirements-dev.txt   # pypinyin + openpyxl + ruff
 make test     # 46 个 unittest
 make export   # 重新生成 dist/
 make pinyin   # 重新生成拼音索引
 make sources  # 重新分配出处
+```
+
+代码风格用 ruff（配置在 `pyproject.toml`），CI 会校验：
+
+```bash
+ruff check .              # 静态检查
+ruff format .             # 格式化
+ruff format --check .     # CI 里跑的是这个
+```
+
+装了 pre-commit 钩子的话，提交前会自动跑：
+
+```bash
+pre-commit install
 ```
 
 ## 许可

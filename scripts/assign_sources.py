@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """把 memes.json 的每一条挂到 sources.json 的出处实体上。
 
 用法：
@@ -9,6 +8,7 @@
 规则按“先具体、后泛化”排序：作品 > 人物 > 平台 > 网络。
 新增词条后重跑一次即可补上 source 字段。
 """
+
 import argparse
 import json
 import os
@@ -270,9 +270,7 @@ def main() -> None:
 
     # 只保留被引用到的出处，未命中的实体仍留在 SOURCE_LIST 里备查
     sources = [
-        {"id": i, "name": n, "type": t, "year": y}
-        for i, n, t, y in SOURCE_LIST
-        if counts.get(i)
+        {"id": i, "name": n, "type": t, "year": y} for i, n, t, y in SOURCE_LIST if counts.get(i)
     ]
     with open(SOURCES, "w", encoding="utf-8") as f:
         json.dump({"schema": 1, "items": sources}, f, ensure_ascii=False, indent=2)

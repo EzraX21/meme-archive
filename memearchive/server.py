@@ -1,19 +1,21 @@
-# -*- coding: utf-8 -*-
 """只读 HTTP JSON 接口，标准库实现，无第三方依赖。
 
     meme serve --port 8000
 
 端点见 docs/api.md，或启动后访问 http://127.0.0.1:8000/
 """
+
 from __future__ import annotations
 
+import contextlib
 import json
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import parse_qs, unquote, urlparse
 
-from . import __version__, fortune as fortune_mod
+from . import __version__
+from . import fortune as fortune_mod
 from .core import Archive, Meme
 
 DEFAULT_LIMIT = 50
@@ -47,7 +49,7 @@ def _int_param(params: Dict[str, List[str]], name: str, default: int, lo: int, h
     try:
         value = int(raw)
     except ValueError:
-        raise HttpError(400, "invalid_param", f"{name} 必须是整数")
+        raise HttpError(400, "invalid_param", f"{name} 必须是整数") from None
     if value < lo or value > hi:
         raise HttpError(400, "invalid_param", f"{name} 需在 {lo}–{hi} 之间")
     return value
@@ -105,7 +107,8 @@ def route(archive: Archive, path: str, params: Dict[str, List[str]]) -> Tuple[in
             counts[m.cat] += 1
         return 200, {
             "items": [
-                {"id": c.id, "name": c.name, "total": counts.get(c.id, 0)} for c in archive.categories
+                {"id": c.id, "name": c.name, "total": counts.get(c.id, 0)}
+                for c in archive.categories
             ]
         }
 
@@ -235,7 +238,13 @@ def make_handler(archive: Archive, quiet: bool = False):
 
         def _not_allowed(self) -> None:
             body = _json_bytes(
-                {"error": {"code": "method_not_allowed", "status": 405, "message": "只支持 GET / HEAD"}}
+                {
+                    "error": {
+                        "code": "method_not_allowed",
+                        "status": 405,
+                        "message": "只支持 GET / HEAD",
+                    }
+                }
             )
             self.send_response(405)
             self.send_header("Allow", "GET, HEAD, OPTIONS")
@@ -263,7 +272,9 @@ def make_handler(archive: Archive, quiet: bool = False):
                 head_only,
             )
 
-        def _send(self, status: int, payload: Any, head_only: bool = False, ctype: Optional[str] = None) -> None:
+        def _send(
+            self, status: int, payload: Any, head_only: bool = False, ctype: Optional[str] = None
+        ) -> None:
             if isinstance(payload, dict) and "_html" in payload:
                 body = payload["_html"].encode("utf-8")
                 ctype = "text/html; charset=utf-8"
@@ -278,10 +289,9 @@ def make_handler(archive: Archive, quiet: bool = False):
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
             if not head_only:
-                try:
+                # 客户端提前断开是正常现象，不值得记日志
+                with contextlib.suppress(BrokenPipeError, ConnectionResetError):
                     self.wfile.write(body)
-                except (BrokenPipeError, ConnectionResetError):
-                    pass
 
         def _handle(self, head_only: bool = False) -> None:
             parsed = urlparse(self.path)
@@ -300,7 +310,9 @@ def make_handler(archive: Archive, quiet: bool = False):
     return Handler
 
 
-def create_server(archive: Archive, host: str = "127.0.0.1", port: int = 8000, quiet: bool = True) -> ThreadingHTTPServer:
+def create_server(
+    archive: Archive, host: str = "127.0.0.1", port: int = 8000, quiet: bool = True
+) -> ThreadingHTTPServer:
     return ThreadingHTTPServer((host, port), make_handler(archive, quiet=quiet))
 
 
