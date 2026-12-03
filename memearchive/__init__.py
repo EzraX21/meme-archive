@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """meme-archive：中文互联网梗库。"""
 
 __version__ = "1.2.0"

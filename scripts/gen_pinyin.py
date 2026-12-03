@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """生成拼音索引 memearchive/data/pinyin.json。
 
 只跑在开发期：需要 pypinyin（见 requirements-dev.txt）。
@@ -8,6 +7,7 @@
 用法：
     python3 scripts/gen_pinyin.py
 """
+
 import json
 import os
 import re

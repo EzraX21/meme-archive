@@ -1,5 +1,5 @@
-# -*- coding: utf-8 -*-
 """python -m memearchive"""
+
 from .cli import main
 
 if __name__ == "__main__":

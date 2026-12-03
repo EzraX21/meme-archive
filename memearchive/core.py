@@ -1,5 +1,5 @@
-# -*- coding: utf-8 -*-
 """数据模型与查询。"""
+
 from __future__ import annotations
 
 import json
@@ -120,7 +120,7 @@ class Archive:
     # ---------- 载入 ----------
 
     @classmethod
-    def load(cls, path: Optional[str] = None) -> "Archive":
+    def load(cls, path: Optional[str] = None) -> Archive:
         if path:
             doc = _file_json(path)
             if doc is None:
@@ -142,7 +142,7 @@ class Archive:
         doc: dict,
         sources_doc: Optional[dict] = None,
         pinyin_doc: Optional[dict] = None,
-    ) -> "Archive":
+    ) -> Archive:
         if doc.get("schema", 1) != 1:
             raise ValueError(f"不支持的数据版本：{doc.get('schema')}")
         cats = [Category(id=c["id"], name=c["name"]) for c in doc["categories"]]
@@ -193,13 +193,13 @@ class Archive:
         s = self.source_of(m)
         return s.name if s else ""
 
-    def by_cat(self) -> "Dict[str, List[Meme]]":
+    def by_cat(self) -> Dict[str, List[Meme]]:
         out: Dict[str, List[Meme]] = {c.id: [] for c in self.categories}
         for m in self.items:
             out.setdefault(m.cat, []).append(m)
         return out
 
-    def by_source(self) -> "Dict[str, List[Meme]]":
+    def by_source(self) -> Dict[str, List[Meme]]:
         out: Dict[str, List[Meme]] = {s.id: [] for s in self.sources}
         for m in self.items:
             if m.source:

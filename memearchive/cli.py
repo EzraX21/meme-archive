@@ -1,5 +1,5 @@
-# -*- coding: utf-8 -*-
 """命令行入口。"""
+
 from __future__ import annotations
 
 import argparse
@@ -7,12 +7,16 @@ import os
 import sys
 from typing import List, Optional
 
-from . import __version__, export as export_mod, fortune as fortune_mod
+from . import __version__
+from . import export as export_mod
+from . import fortune as fortune_mod
 from .core import Archive, Meme, display_width, pad
 
 # ---------- 终端样式 ----------
 
-_COLOR = sys.stdout.isatty() and os.environ.get("NO_COLOR") is None and os.environ.get("TERM") != "dumb"
+_COLOR = (
+    sys.stdout.isatty() and os.environ.get("NO_COLOR") is None and os.environ.get("TERM") != "dumb"
+)
 
 
 def _wrap(code: str):
@@ -30,6 +34,7 @@ green = _wrap("32")
 
 
 # ---------- 输出 ----------
+
 
 def print_meme(m: Meme, archive: Archive, index: bool = True) -> None:
     head = f"{bold(m.term)}  {yellow(m.stars)}  {dim(m.era)}"
@@ -51,7 +56,6 @@ def print_brief(m: Meme, term_width: int = 18) -> None:
     print(f"{dim(m.id)}  {pad(m.term, term_width)}{dim(pad(m.era, 12))}{yellow(m.stars)}")
 
 
-
 def _bar(n: int, max_n: int, width: int = 40) -> str:
     if n <= 0 or max_n <= 0:
         return ""
@@ -59,7 +63,9 @@ def _bar(n: int, max_n: int, width: int = 40) -> str:
 
 
 def cmd_random(archive: Archive, args) -> int:
-    picked = archive.random(args.n, cat=args.cat, era=args.era, min_heat=args.min_heat, source=args.source)
+    picked = archive.random(
+        args.n, cat=args.cat, era=args.era, min_heat=args.min_heat, source=args.source
+    )
     if not picked:
         print("没有符合条件的梗。", file=sys.stderr)
         return 1
@@ -153,7 +159,10 @@ def cmd_sources(archive: Archive, args) -> int:
 
         print(
             json.dumps(
-                [{"id": s.id, "name": s.name, "type": s.type, "year": s.year, "memes": n} for s, n in rows],
+                [
+                    {"id": s.id, "name": s.name, "type": s.type, "year": s.year, "memes": n}
+                    for s, n in rows
+                ],
                 ensure_ascii=False,
                 indent=2,
             )
@@ -249,6 +258,7 @@ def cmd_export(archive: Archive, args) -> int:
 
 # ---------- 参数 ----------
 
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="meme",
@@ -298,7 +308,9 @@ def build_parser() -> argparse.ArgumentParser:
     sp.set_defaults(func=cmd_list)
 
     sp = sub.add_parser("sources", help="列出出处")
-    sp.add_argument("--type", help="限定类型：film / tv / game / anime / platform / person / event / web")
+    sp.add_argument(
+        "--type", help="限定类型：film / tv / game / anime / platform / person / event / web"
+    )
     sp.add_argument("-n", "--limit", type=int, default=0, help="最多显示几个")
     sp.add_argument("--json", action="store_true", help="输出 JSON")
     sp.set_defaults(func=cmd_sources)
